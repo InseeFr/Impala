@@ -19,6 +19,17 @@ function safeMethod(method: string | undefined): string {
     return ALLOWED_METHODS.find(allowed => allowed === method) ?? "UNSUPPORTED";
 }
 
+const SPARQL_FORMS = ["SELECT", "ASK", "CONSTRUCT", "DESCRIBE"];
+
+function sparqlForm(url: string | undefined, body: string): string {
+    const query = new URLSearchParams(url?.split("?")[1] ?? body).get("query") ?? "";
+    const keyword = query
+        .trim()
+        .split(/[\s{*]/)[0]
+        ?.toUpperCase();
+    return SPARQL_FORMS.find(allowed => allowed === keyword) ?? "UNSUPPORTED";
+}
+
 function toSafeJson(value: unknown): string {
     return JSON.stringify(value)
         .replace(/</g, "\\u003c")
@@ -39,8 +50,7 @@ createServer((req, res) => {
             toSafeJson({
                 mock: "sparql",
                 method: safeMethod(req.method),
-                url: req.url ?? "",
-                body
+                query: sparqlForm(req.url, body)
             })
         );
     });
