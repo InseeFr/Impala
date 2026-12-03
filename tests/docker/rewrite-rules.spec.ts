@@ -45,7 +45,7 @@ test.describe("Regle 5 : GET programmatique sur /sparql", () => {
         const body = await response.json();
         expect(body.mock).toBe("sparql");
         expect(body.method).toBe("GET");
-        expect(body.url).toContain("query=SELECT");
+        expect(body.query).toBe("SELECT");
     });
 });
 
@@ -80,7 +80,7 @@ test.describe("Regle 7 : POST sur /sparql", () => {
         expect(response.status()).toBe(200);
         const body = await response.json();
         expect(body.method).toBe("POST");
-        expect(body.body).toContain("query=SELECT");
+        expect(body.query).toBe("SELECT");
     });
 });
 

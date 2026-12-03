@@ -12,11 +12,16 @@ name: Scheduled release
 #   - sinon, son patch incremente.
 
 on:
-    schedule:
+    push:
         # Tous les jours a 09:00 UTC. Un schedule ne tourne que sur la branche
         # par defaut, donc sur main.
-        - cron: "0 10 * * *"
+        branches: [main]
     workflow_dispatch:
+        inputs:
+            min-commits:
+                description: Minimum number of commits since the last release tag
+                required: false
+                type: number
 
 # Meme groupe que prepare-release.yml : une release planifiee et une release
 # manuelle sur main ne doivent pas se chevaucher.
@@ -44,23 +49,31 @@ jobs:
             - name: Look for commits since the last release tag
               id: changes
               shell: bash
+              env:
+                  MIN_COMMITS: ${{ inputs.min-commits || vars.RELEASE_MIN_COMMITS || 1 }}
               run: |
                   set -euo pipefail
+                  if [[ ! "$MIN_COMMITS" =~ ^[1-9][0-9]*$ ]]; then
+                      echo "::error::min commits '$MIN_COMMITS' is not a positive integer"
+                      exit 1
+                  fi
                   last_tag="$(git describe --tags --abbrev=0 --match '[0-9]*.[0-9]*.[0-9]*' --exclude '*-*' 2>/dev/null || true)"
                   if [ -z "$last_tag" ]; then
                       echo "::error::no x.y.z tag reachable from $GITHUB_SHA"
                       exit 1
                   fi
-                  count="$(git rev-list --count "$last_tag..HEAD")"
-                  echo "$count commit(s) since $last_tag"
-                  echo "count=$count" >> "$GITHUB_OUTPUT"
-                  if [ "$count" -eq 0 ]; then
-                      echo "Nothing new since \`$last_tag\`: no release." >> "$GITHUB_STEP_SUMMARY"
+                  count="$(git rev-list --count "$last_tag..HEAD" -- . ':(exclude).github')"
+                  echo "$count commit(s) since $last_tag (min: $MIN_COMMITS)"
+                  if [ "$count" -ge "$MIN_COMMITS" ]; then
+                      echo "release=true" >> "$GITHUB_OUTPUT"
+                  else
+                      echo "release=false" >> "$GITHUB_OUTPUT"
+                      echo "$count commit(s) since \`$last_tag\`, $MIN_COMMITS required: no release." >> "$GITHUB_STEP_SUMMARY"
                   fi
 
             - name: Compute the version to release
               id: version
-              if: ${{ steps.changes.outputs.count != '0' }}
+              if: ${{ steps.changes.outputs.release == 'true' }}
               shell: bash
               run: |
                   set -euo pipefail
@@ -81,7 +94,7 @@ jobs:
             # (voir prepare-release.yml).
             - uses: InseeFr/rmes-githubactions-commons/.github/actions/prepare-release@main
               id: prepare
-              if: ${{ steps.changes.outputs.count != '0' }}
+              if: ${{ steps.changes.outputs.release == 'true' }}
               with:
                   kind: release
                   version: ${{ steps.version.outputs.next }}
