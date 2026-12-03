@@ -62,7 +62,7 @@ jobs:
                       echo "::error::no x.y.z tag reachable from $GITHUB_SHA"
                       exit 1
                   fi
-                  count="$(git rev-list --count "$last_tag..HEAD")"
+                  count="$(git rev-list --count "$last_tag..HEAD" -- . ':(exclude).github')"
                   echo "$count commit(s) since $last_tag (min: $MIN_COMMITS)"
                   if [ "$count" -ge "$MIN_COMMITS" ]; then
                       echo "release=true" >> "$GITHUB_OUTPUT"
