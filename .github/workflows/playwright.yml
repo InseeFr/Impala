@@ -4,6 +4,7 @@ on:
         branches: [main]
     pull_request:
         branches: [main]
+    workflow_dispatch:
 
 # Lecture seule pour les deux jobs : ils clonent, installent et testent.
 permissions:

@@ -16,13 +16,30 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  actions: write
 
 jobs:
   auto-merge:
     name: Enable auto-merge
     runs-on: ubuntu-latest
-    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'InseeFR/Impala'
+    if: (github.event.pull_request.user.login == 'dependabot[bot]' || contains(github.event.pull_request.labels.*.name, 'test-bump')) && github.repository == 'InseeFR/Impala'
     steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref }}
+
+      - uses: InseeFr/rmes-githubactions-commons/.github/actions/bump-version@main
+        id: bump
+
+      - name: Run the required checks on the bump commit
+        if: ${{ steps.bump.outputs.pushed == 'true' }}
+        run: |
+          gh workflow run quality.yml --ref "$BRANCH"
+          gh workflow run playwright.yml --ref "$BRANCH"
+        env:
+          BRANCH: ${{ github.head_ref }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       # Toutes les mises a jour, majeures comprises : la CI est le seul
       # garde-fou. Une majeure qui casse le build reste ouverte, a traiter.
       - name: Enable auto-merge
