@@ -12,6 +12,8 @@ name: Scheduled release
 #   - sinon, son patch incremente.
 
 on:
+    schedule:
+        - cron: '*/30 * * * *'
     push:
         # Tous les jours a 09:00 UTC. Un schedule ne tourne que sur la branche
         # par defaut, donc sur main.
