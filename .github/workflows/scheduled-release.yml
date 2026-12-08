@@ -37,7 +37,7 @@ jobs:
         outputs:
             version: ${{ steps.prepare.outputs.version }}
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v7
               with:
                   # Historique et tags complets pour situer le dernier tag.
                   fetch-depth: 0

@@ -26,7 +26,7 @@ jobs:
         permissions:
             contents: read
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v7
               with:
                   ref: ${{ inputs.tag || github.event.release.tag_name }}
 
@@ -49,7 +49,7 @@ jobs:
             contents: read
         steps:
             # Sur un evenement release, la ref extraite est deja celle du tag.
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v7
               with:
                   ref: ${{ inputs.tag || github.event.release.tag_name }}
             # Une action composite ne recoit aucun secret d'elle-meme : les
