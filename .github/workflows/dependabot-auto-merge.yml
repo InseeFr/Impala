@@ -16,7 +16,6 @@ on:
 permissions:
   contents: write
   pull-requests: write
-  actions: write
 
 jobs:
   auto-merge:
@@ -27,18 +26,9 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.head_ref }}
+          token: ${{ secrets.BUMP_TOKEN }}
 
       - uses: InseeFr/rmes-githubactions-commons/.github/actions/bump-version@main
-        id: bump
-
-      - name: Run the required checks on the bump commit
-        if: ${{ steps.bump.outputs.pushed == 'true' }}
-        run: |
-          gh workflow run quality.yml --ref "$BRANCH"
-          gh workflow run playwright.yml --ref "$BRANCH"
-        env:
-          BRANCH: ${{ github.head_ref }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       # Toutes les mises a jour, majeures comprises : la CI est le seul
       # garde-fou. Une majeure qui casse le build reste ouverte, a traiter.
