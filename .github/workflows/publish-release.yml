@@ -11,6 +11,11 @@ name: Publish release image
 on:
     release:
         types: [released]
+    workflow_dispatch:
+        inputs:
+            tag:
+                type: string
+                required: true
     workflow_call:
         inputs:
             tag:
