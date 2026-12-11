@@ -13,6 +13,10 @@ on:
                 type: string
                 required: true
 
+concurrency:
+    group: publish-prerelease-${{ inputs.tag || github.event.release.tag_name }}
+    cancel-in-progress: false
+
 jobs:
     build:
         name: Build & check the application

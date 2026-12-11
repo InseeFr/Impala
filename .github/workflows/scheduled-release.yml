@@ -1,4 +1,4 @@
-name: Scheduled release
+name: Release on push
 
 # Publie chaque jour une release finale depuis main, si et seulement si des
 # commits ont ete pousses depuis le dernier tag de release (x.y.z). Sinon le run
