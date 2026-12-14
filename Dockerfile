@@ -30,6 +30,8 @@ ENV RDF4J_API_URI=https://api-rmes-cache.insee.fr/sparql
 # Regles de reecriture, avec substitution de ${RDF4J_API_URI} au demarrage
 COPY nginx.conf.template /etc/nginx/templates/default.conf.template
 
+COPY --chmod=755 sparql-csp.envsh /docker-entrypoint.d/05-sparql-csp.envsh
+
 # Add build to nginx root webapp
 COPY --from=builder --chown=101:101 /impala/build/ /usr/share/nginx/html/
 
