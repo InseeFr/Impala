@@ -11,9 +11,9 @@ COPY ./ ./
 # publiee et pourrait casser sans qu'aucun fichier du depot n'ait bouge.
 # `--frozen-lockfile` : l'image resout exactement ce que la CI a valide, ou elle
 # echoue — plutot que de deriver en silence.
-RUN npm i -g pnpm@12 \
-    && pnpm install --frozen-lockfile --config.dangerouslyAllowAllBuilds=true \
-    && pnpm build
+RUN npm i -g pnpm@12.27.0 \
+    && pnpm install --frozen-lockfile \
+    && pnpm build:static
 
 ### EXECUTION STEP ###
 
@@ -24,10 +24,6 @@ FROM nginx/nginx-unprivileged:1.31.10-alpine
 ENV RDF4J_API_URI=https://api-rmes-cache.insee.fr/sparql
 
 # Non root user (deja provisionne par l'image nginx-unprivileged)
-ENV NGINX_USER_ID=101
-ENV NGINX_GROUP_ID=101
-ENV NGINX_USER=nginx
-ENV NGINX_GROUP=nginx
 
 # Rewrite rules. Installed as a template: the nginx entrypoint substitutes
 # ${RDF4J_API_URI} at startup, then writes the result to conf.d/default.conf.
@@ -35,9 +31,9 @@ ENV NGINX_GROUP=nginx
 COPY nginx.conf.template /etc/nginx/templates/default.conf.template
 
 # Add build to nginx root webapp
-COPY --from=builder --chown=$NGINX_USER:$NGINX_GROUP /impala/build/ /usr/share/nginx/html/
+COPY --from=builder --chown=101:101 /impala/build/ /usr/share/nginx/html/
 
-USER $NGINX_USER_ID
+USER 101
 
 EXPOSE 8080
 

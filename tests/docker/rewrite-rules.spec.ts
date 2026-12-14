@@ -153,6 +153,12 @@ test.describe("Configuration du serveur", () => {
 
         expect(response.status()).toBe(403);
     });
+
+    test("l'archive build.zip n'est pas embarquee dans l'image", async ({ request }) => {
+        const response = await request.get("/build.zip", { ...noRedirect });
+
+        expect(response.status()).toBe(404);
+    });
 });
 
 test.describe("Configuration du front au demarrage du conteneur", () => {
