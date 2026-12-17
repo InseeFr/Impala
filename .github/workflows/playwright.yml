@@ -29,7 +29,9 @@ jobs:
             # depot n'epingle aucune version lui-meme.
             - uses: InseeFr/rmes-githubactions-commons/.github/actions/setup-front@main
             - name: Install dependencies
-              run: pnpm install
+              run: pnpm install --frozen-lockfile
+            - name: Install Playwright browser
+              run: pnpm exec playwright install --with-deps --only-shell chromium
             # Aucun navigateur n'est necessaire : la suite n'utilise que le client HTTP
             # de Playwright. Elle construit l'image Docker et la teste avec un faux
             # endpoint SPARQL (tests/docker/compose.yaml).

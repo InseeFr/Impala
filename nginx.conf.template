@@ -46,6 +46,22 @@ map $host $is_id_insee {
     "~^id\.insee\.fr$" 1;
 }
 
+types {
+    text/turtle ttl;
+}
+
+map $uri $content_security_policy {
+    default "frame-ancestors 'self'";
+    "~^/sparql(/|$)" "default-src 'self'; script-src 'self' ${SPARQL_CSP_SCRIPT_HASH}; connect-src 'self' ${SPARQL_CSP_ENDPOINT_ORIGIN} prefix.cc https://lov.linkeddata.es; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'";
+    /__sparql-proxy "";
+}
+
+map $uri $content_security_policy_report_only {
+    default "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'";
+    "~^/sparql(/|$)" "";
+    /__sparql-proxy "";
+}
+
 server {
     listen 8080;
     server_name _;
@@ -56,8 +72,19 @@ server {
     # Regle 11 : ne pas exposer la version du serveur dans l'en-tete Server
     server_tokens off;
 
+    add_header_inherit merge;
+
     # Regle 10 : autoriser l'utilisation de l'API par toutes les origines
     add_header Access-Control-Allow-Origin "*" always;
+
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Content-Security-Policy $content_security_policy always;
+    add_header Content-Security-Policy-Report-Only $content_security_policy_report_only always;
+
+    gzip on;
+    gzip_vary on;
+    gzip_types application/javascript text/css application/json image/svg+xml text/turtle;
 
     # Aucun fichier cache (.htaccess et consorts) n'est servi
     location ~ /\. {
@@ -87,6 +114,11 @@ server {
     # Script de configuration vite-envs, execute au demarrage : jamais servi
     location = /sparql/vite-envs.sh {
         deny all;
+    }
+
+    location ^~ /sparql/assets/ {
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        try_files $uri =404;
     }
 
     # Regle 6 : le formulaire Impala et ses assets (JS, CSS, polices...)

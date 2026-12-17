@@ -22,6 +22,10 @@ on:
                 type: string
                 required: true
 
+concurrency:
+    group: publish-release-${{ inputs.tag || github.event.release.tag_name }}
+    cancel-in-progress: false
+
 jobs:
     build:
         name: Test & Build the application
@@ -40,6 +44,8 @@ jobs:
             # porte de publication verifie mais ne scanne pas.
             - uses: InseeFr/rmes-githubactions-commons/.github/actions/quality-front@main
 
+            - name: Install Playwright browser
+              run: pnpm exec playwright install --with-deps --only-shell chromium
             # Garde-fou propre a Impala : verifie sur l'image elle-meme que les
             # regles de reecriture de nginx se comportent comme attendu. Les
             # dependances sont deja installees par l'action ci-dessus.

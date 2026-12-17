@@ -1,0 +1,21 @@
+#!/bin/sh
+sparql_index=/usr/share/nginx/html/sparql/index.html
+vite_envs_script_tag='<script data-script-description="Environment variables injected by vite-envs">'
+
+sparql_csp_script=$(awk -v tag="$vite_envs_script_tag" 'BEGIN { RS = "\001" } {
+    start = index($0, tag)
+    if (start == 0) exit
+    rest = substr($0, start + length(tag))
+    printf "%s", substr(rest, 1, index(rest, "</script>") - 1)
+}' "$sparql_index")
+
+if [ -z "$sparql_csp_script" ]; then
+    echo "$0: script vite-envs introuvable dans $sparql_index, le formulaire sera bloque par la CSP" >&2
+fi
+
+SPARQL_CSP_SCRIPT_HASH="'sha256-$(printf '%s' "$sparql_csp_script" | sha256sum | cut -d' ' -f1 | xxd -r -p | base64)'"
+
+sparql_endpoint=$(sed -n 's/.*"VITE_SPARQL_ENDPOINT":`\([^`]*\)`.*/\1/p' "$sparql_index" | base64 -d 2>/dev/null)
+SPARQL_CSP_ENDPOINT_ORIGIN=$(printf '%s' "$sparql_endpoint" | grep -oE 'https?://[A-Za-z0-9.:-]+' | head -n 1)
+
+export SPARQL_CSP_SCRIPT_HASH SPARQL_CSP_ENDPOINT_ORIGIN
